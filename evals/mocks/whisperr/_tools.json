@@ -1,0 +1,55 @@
+{
+  "tools": [
+    {
+      "name": "send_meeting_bot",
+      "title": "Send a Whisperr bot to a meeting",
+      "description": "Sends the Whisperr bot into a Zoom, Microsoft Teams or Google Meet meeting to transcribe it and translate it live. Returns the bot id and a live transcript link the user can share with attendees. If the meeting has a lobby or waiting room, the host must admit \"Whisperr Bot\". Needs a Whisperr subscription, which runs one bot at a time.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "meeting_url": {"type": "string", "format": "uri", "description": "The meeting link (zoom.us, teams.microsoft.com / teams.live.com, or meet.google.com)."},
+          "languages": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"}, "description": "The language(s) spoken in the meeting, e.g. [\"en\", \"ja\"]. With two, each is translated into the other."},
+          "save_transcript": {"type": "boolean", "default": true, "description": "Save the transcript to the user's Whisperr account so it can be read later with get_transcript."},
+          "post_link_in_chat": {"type": "boolean", "default": false, "description": "Have the bot post the live transcript link in the meeting chat once it joins. Only if the user asked."}
+        },
+        "required": ["meeting_url", "languages"]
+      },
+      "annotations": {"title": "Send a Whisperr bot to a meeting", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+    },
+    {
+      "name": "list_meeting_bots",
+      "title": "List meeting bots",
+      "description": "The user's Whisperr meeting bots, newest first: running ones and past ones, with status and links.",
+      "inputSchema": {"type": "object", "properties": {}},
+      "annotations": {"title": "List meeting bots", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    },
+    {
+      "name": "get_meeting_bot",
+      "title": "Check a meeting bot",
+      "description": "Status of one meeting bot: whether it is waiting to be admitted, in the meeting, or ended and why, and whether its transcript was saved.",
+      "inputSchema": {"type": "object", "properties": {"bot_id": {"type": "string", "minLength": 1, "description": "The bot id from send_meeting_bot or list_meeting_bots."}}, "required": ["bot_id"]},
+      "annotations": {"title": "Check a meeting bot", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    },
+    {
+      "name": "stop_meeting_bot",
+      "title": "Stop a meeting bot",
+      "description": "Makes the bot leave the meeting and stop transcribing. Only when the user asks.",
+      "inputSchema": {"type": "object", "properties": {"bot_id": {"type": "string", "minLength": 1, "description": "The bot id to stop."}}, "required": ["bot_id"]},
+      "annotations": {"title": "Stop a meeting bot", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true}
+    },
+    {
+      "name": "list_conversations",
+      "title": "List saved conversations",
+      "description": "The user's saved Whisperr conversations (meetings, calls and live sessions from any Whisperr app), most recently active first, with their ids. Read one with get_transcript.",
+      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "How many to return (1-100)."}}},
+      "annotations": {"title": "List saved conversations", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    },
+    {
+      "name": "get_transcript",
+      "title": "Read a conversation transcript",
+      "description": "The transcript of one saved conversation, oldest line first, each with its language and translations. Long conversations come in pages: the newest page first; pass the returned cursor as `before` for the earlier part.",
+      "inputSchema": {"type": "object", "properties": {"conversation_id": {"type": "string", "minLength": 1, "description": "The id from list_conversations (for a meeting bot, its channel id)."}, "before": {"type": "string", "description": "Cursor from a previous call, to read the earlier part."}, "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 200, "description": "Lines per page (1-200)."}}, "required": ["conversation_id"]},
+      "annotations": {"title": "Read a conversation transcript", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    }
+  ]
+}

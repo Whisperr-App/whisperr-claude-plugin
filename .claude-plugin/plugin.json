@@ -1,0 +1,23 @@
+{
+  "name": "whisperr",
+  "displayName": "Whisperr",
+  "version": "0.1.0",
+  "description": "Send a Whisperr bot into Zoom, Microsoft Teams or Google Meet calls for live transcription and translation in 100+ languages, then recap, search and answer questions about your saved meetings.",
+  "author": {
+    "name": "Whisperr",
+    "url": "https://whisperr.co"
+  },
+  "homepage": "https://whisperr.co/features/meeting-bot/",
+  "repository": "https://github.com/Whisperr-App/whisperr-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "meeting bot",
+    "transcription",
+    "translation",
+    "zoom",
+    "microsoft teams",
+    "google meet",
+    "meeting notes"
+  ],
+  "privacyPolicyUrl": "https://whisperr.co/privacy-policy/"
+}
